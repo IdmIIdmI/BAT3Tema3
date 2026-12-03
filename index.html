@@ -4,62 +4,168 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Bahasa Arab Tahun 3 - Tema 3</title>
+<title>ILMUVERSE - Bahasa Arab Tahun 3 - Tema 3</title>
 <style>
+:root{--navy:#10234b;--gold:#f5c542;--blue:#2563eb}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#80dcff}
-#game{position:fixed;inset:0}
-canvas{display:block}
-#status,#score{position:absolute;top:10px;background:white;color:#70009c;padding:9px 12px;border-radius:12px;font-size:12px;font-weight:bold}
-#status{left:8px}#score{right:8px}
-#hint{position:absolute;bottom:105px;left:50%;transform:translateX(-50%);background:#370050e8;color:white;padding:10px 14px;border-radius:20px;white-space:nowrap;font-size:12px;pointer-events:none}
-#buttons{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:98%;display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
-button{border:2px solid white;border-radius:13px;padding:10px 12px;background:linear-gradient(135deg,#7800ad,#e600a9);color:white;font-size:12px;font-weight:bold;box-shadow:0 3px 7px #0005;cursor:pointer;touch-action:manipulation}
-button:active{transform:scale(.96)}
-button:disabled{opacity:.4}
-#panel{display:none;position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94%,470px);max-height:75vh;overflow-y:auto;background:linear-gradient(145deg,#fff,#fff0f9);border:4px solid #ffd63c;border-radius:22px;padding:15px;text-align:center;color:#32203f;box-shadow:0 8px 30px #0008}
-#panel h2{color:#7500a3;margin:4px}
-#panel p{font-size:15px;line-height:1.5}
-.arabic{direction:rtl;font-size:34px;color:#7000a5;font-weight:bold;margin:12px}
-.choice{display:block;width:100%;margin:6px 0;padding:12px}
-#panel input{width:100%;padding:12px;border:2px solid #a54bc5;border-radius:10px;font-size:20px}
-#panel button{margin:4px}
-#result{font-weight:bold;color:#7200a5;margin:10px}
-#toast{display:none;position:absolute;z-index:15;top:43%;left:50%;transform:translate(-50%,-50%);padding:15px 20px;background:white;border:3px solid #ffd42d;border-radius:17px;color:#7100a4;font-size:19px;font-weight:bold;text-align:center;box-shadow:0 5px 20px #0008}
-.dot{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:middle;border:1px solid #777;margin-right:8px}
-@media(max-width:600px){#buttons{bottom:5px;gap:3px}button{font-size:10px;padding:9px 8px}#hint{bottom:105px;font-size:10px}#panel{max-height:68vh}}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#111827}
+#world{position:fixed;inset:0}
+#header{
+ position:fixed;top:8px;left:50%;transform:translateX(-50%);
+ z-index:10;text-align:center;color:white;background:#10234bee;
+ border:2px solid #f5c542;border-radius:15px;padding:8px 18px;
+ min-width:250px;box-shadow:0 5px 15px #0006;pointer-events:none
+}
+#header .heading{font-size:12px;letter-spacing:1px}
+#header .arabic{font-size:29px;font-weight:bold;direction:rtl;margin:2px}
+#header small{font-size:10px}
+#menu{
+ position:fixed;right:9px;top:95px;z-index:12;
+ display:flex;flex-direction:column;gap:7px
+}
+.uiButton{
+ border:0;border-radius:12px;padding:11px 13px;
+ background:#fff;color:#10234b;font-weight:bold;
+ box-shadow:0 3px 8px #0004;font-size:12px
+}
+.uiButton:active{transform:scale(.96)}
+#hint{
+ position:fixed;left:9px;bottom:10px;z-index:8;
+ background:#10234be8;color:white;border:1px solid #ffffff55;
+ padding:10px 12px;border-radius:12px;font-size:12px;
+ max-width:210px;line-height:1.5;pointer-events:none
+}
+#status{
+ position:fixed;left:50%;top:86px;transform:translateX(-50%);
+ z-index:9;background:#fff;color:#10234b;padding:6px 12px;
+ border-radius:20px;font-size:11px;font-weight:bold;display:none
+}
+#panel{
+ position:fixed;left:50%;bottom:9px;transform:translateX(-50%);
+ z-index:20;width:min(94%,520px);max-height:48vh;overflow-y:auto;
+ background:#fffef5;border:3px solid var(--gold);border-radius:20px;
+ padding:13px;text-align:center;display:none;
+ box-shadow:0 8px 30px #0008;color:#14213d
+}
+#panelTop{font-size:13px;color:#64748b;font-weight:bold}
+#panelColor{font-size:36px;color:#b42318;font-weight:bold;direction:rtl;margin:5px}
+#panelRoman{font-size:14px;color:#64748b}
+#panelMs{font-size:19px;font-weight:bold;margin:5px}
+#sentenceArea{border-top:1px dashed #b9b9b9;margin-top:9px;padding-top:8px}
+#panelSentence{font-size:25px;line-height:1.8;direction:rtl;color:#10234b;font-weight:bold}
+#panelSentenceRoman{font-size:13px;color:#64748b;margin:4px}
+#panelTranslation{font-size:16px;font-weight:bold;margin:7px}
+.actionButton{
+ border:0;border-radius:12px;padding:11px 15px;margin:4px;
+ background:#2563eb;color:white;font-weight:bold;font-size:13px
+}
+.actionButton.secondary{background:#64748b}
+#activities{
+ position:fixed;inset:0;z-index:30;background:#07152bed;
+ display:none;align-items:center;justify-content:center;padding:12px
+}
+#activityCard{
+ background:#fff;border-radius:20px;padding:18px;
+ width:min(96%,500px);max-height:88vh;overflow:auto;text-align:center
+}
+#activityCard h2{color:#173d8a;margin-top:5px}
+#activityCard button{margin:4px}
+#activityContent{margin-top:12px}
+#activityResult{font-weight:bold;margin:10px;min-height:20px}
+#activityCard input{
+ width:92%;padding:12px;border:2px solid #cbd5e1;
+ border-radius:10px;font-size:20px;text-align:center
+}
+#loading{
+ position:fixed;inset:0;z-index:100;background:#10234b;
+ color:white;display:flex;align-items:center;justify-content:center;
+ flex-direction:column;text-align:center
+}
+#loadingBar{width:220px;height:8px;background:#ffffff44;border-radius:20px;overflow:hidden;margin-top:15px}
+#loadingProgress{height:100%;width:0;background:#f5c542;transition:width .2s}
+#mobileHelp{
+ position:fixed;right:9px;bottom:10px;z-index:8;
+ background:#ffffffdd;color:#10234b;border-radius:10px;
+ padding:7px;font-size:10px;display:none
+}
+@media(max-width:600px){
+ #header{top:5px;padding:6px 12px;min-width:225px}
+ #header .arabic{font-size:24px}
+ #menu{top:88px;right:5px}
+ .uiButton{padding:9px 10px;font-size:10px}
+ #panel{max-height:45vh;padding:10px}
+ #panelColor{font-size:31px}
+ #panelSentence{font-size:21px}
+ #panelTranslation{font-size:14px}
+ #hint{max-width:160px;font-size:10px}
+}
 </style>
 </head>
 <body>
 
-<div id="game"></div>
-<div id="status">🌈 GALERI PELANGI 3D</div>
-<div id="score">⭐ Markah: 0</div>
-<div id="panel">
-<h2 id="panelTitle">PEMBELAJARAN</h2>
-<div id="panelContent"></div>
-<div id="panelActions"></div>
-<button onclick="closePanel()">✖ TUTUP</button>
-</div>
-<div id="toast"></div>
-<div id="hint">Sentuh objek · Seret untuk pusing 360° · Cubit untuk zum</div>
+<div id="world"></div>
 
-<div id="buttons">
-<button onclick="activity('vocab')">📚 KOSA KATA</button>
-<button onclick="activity('listen')">👂 MENDENGAR</button>
-<button onclick="activity('speak')">🗣️ MENYEBUT</button>
-<button onclick="activity('write')">✍️ MENULIS</button>
-<button onclick="activity('match')">🎨 PADANAN</button>
-<button onclick="activity('quiz')">🏆 KUIZ</button>
-<button onclick="homeCamera()">🏠 BILIK</button>
-<button onclick="topCamera()">⬆️ ATAS</button>
+<div id="loading">
+ <h2>BAHASA ARAB TAHUN 3</h2>
+ <div style="font-size:32px;direction:rtl">الأَلْوَانُ</div>
+ <p id="loadingText">Menyediakan bilik pembelajaran...</p>
+ <div id="loadingBar"><div id="loadingProgress"></div></div>
+</div>
+
+<div id="header">
+ <div class="heading">BAHASA ARAB TAHUN 3 · TEMA 3</div>
+ <div class="arabic">الأَلْوَانُ</div>
+ <small>Hakcipta IdmI@AbdunFaqeer</small>
+</div>
+
+<div id="status">OBJEK PEMBELAJARAN</div>
+
+<div id="menu">
+ <button class="uiButton" onclick="openActivities()">AKTIVITI</button>
+ <button class="uiButton" onclick="resetCamera()">PANDANGAN ASAL</button>
+ <button class="uiButton" onclick="topCamera()">PANDANGAN ATAS</button>
+ <button class="uiButton" onclick="closePanel()">TUTUP PANEL</button>
+</div>
+
+<div id="hint">
+ Sentuh objek berlabel untuk belajar ayat warna.
+ Sentuh objek hiasan untuk mendengar warna sahaja.
+</div>
+
+<div id="mobileHelp">Gerakkan skrin untuk pusing 360°</div>
+
+<div id="panel">
+ <div id="panelTop"></div>
+ <div id="panelColor"></div>
+ <div id="panelRoman"></div>
+ <div id="panelMs"></div>
+ <div id="sentenceArea">
+  <div id="panelSentence"></div>
+  <div id="panelSentenceRoman"></div>
+  <div id="panelTranslation"></div>
+ </div>
+ <button class="actionButton" onclick="replayAudio()">🔊 DENGAR SEMULA</button>
+ <button class="actionButton secondary" onclick="closePanel()">TUTUP</button>
+</div>
+
+<div id="activities">
+ <div id="activityCard">
+  <h2>AKTIVITI الأَلْوَانُ</h2>
+  <p>Pilih aktiviti pembelajaran.</p>
+  <button class="actionButton" onclick="startQuiz()">KUiz WARNA</button>
+  <button class="actionButton" onclick="startMatch()">PADANAN</button>
+  <button class="actionButton" onclick="startWriting()">MENULIS</button>
+  <button class="actionButton secondary" onclick="closeActivities()">KEMBALI</button>
+  <div id="activityContent"></div>
+  <div id="activityResult"></div>
+ </div>
 </div>
 
 <script type="importmap">
 {
  "imports":{
- "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
- "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
  }
 }
 </script>
@@ -68,788 +174,1180 @@ button:disabled{opacity:.4}
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
-/* ======================================
-01 - SISTEM 3D
-====================================== */
-
-const root=document.getElementById('game');
+/* =========================================================
+   1. PERSEDIAAN PAPARAN DAN KAMERA
+========================================================= */
+const world=document.getElementById('world');
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x86dcff);
-scene.fog=new THREE.Fog(0x86dcff,45,100);
+scene.background=new THREE.Color(0x9bd7f5);
+scene.fog=new THREE.Fog(0x9bd7f5,25,65);
 
-const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,150);
-camera.position.set(0,15,29);
+const camera=new THREE.PerspectiveCamera(
+ 55,innerWidth/innerHeight,.1,120
+);
+camera.position.set(0,8,15);
 
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({
+ antialias:true,
+ powerPreference:'high-performance'
+});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-root.appendChild(renderer.domElement);
+world.appendChild(renderer.domElement);
 
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;
-controls.dampingFactor=.07;
+controls.dampingFactor=.065;
 controls.enablePan=true;
-controls.minDistance=4;
-controls.maxDistance=48;
+controls.minDistance=5;
+controls.maxDistance=28;
 controls.maxPolarAngle=Math.PI*.49;
-controls.target.set(0,3,0);
+controls.minPolarAngle=.12;
+controls.target.set(0,2,0);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x8b7599,2.2));
+const hemi=new THREE.HemisphereLight(0xffffff,0x657080,2.1);
+scene.add(hemi);
 
-const sun=new THREE.DirectionalLight(0xffffff,2.5);
-sun.position.set(-10,20,12);
+const sun=new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(8,15,9);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-18;
+sun.shadow.camera.right=18;
+sun.shadow.camera.top=18;
+sun.shadow.camera.bottom=-18;
 scene.add(sun);
 
-const lamp1=new THREE.PointLight(0xffbaff,1.5,35);
-lamp1.position.set(-8,7,0);scene.add(lamp1);
-const lamp2=new THREE.PointLight(0x8eeaff,1.5,35);
-lamp2.position.set(8,7,0);scene.add(lamp2);
-const lamp3=new THREE.PointLight(0xffeaa3,1.2,30);
-lamp3.position.set(0,7,-8);scene.add(lamp3);
+const fillLight=new THREE.PointLight(0xffffff,.5,35);
+fillLight.position.set(-7,5,4);
+scene.add(fillLight);
 
-/* ======================================
-02 - MATERIAL DAN FUNGSI
-====================================== */
-
-function mat(c,r=.55,m=0){
- return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+/* =========================================================
+   2. BAHAN DAN FUNGSI BINAAN
+========================================================= */
+function material(color,roughness=.8,metalness=0){
+ return new THREE.MeshStandardMaterial({
+  color,roughness,metalness
+ });
 }
-const C={
- white:mat(0xffffff),gold:mat(0xffd438,.3,.3),
- purple:mat(0x8000ad),purple2:mat(0xc52bdf),
- pink:mat(0xff62bd),blue:mat(0x178dff),
- red:mat(0xf51c35),green:mat(0x16bd57),
- black:mat(0x151515),yellow:mat(0xffe21d),
- orange:mat(0xff8b12),brown:mat(0x985324),
- gray:mat(0x999fa7),wood:mat(0x87502d),
- grass:mat(0x42c96a),glass:mat(0x76dcff,.2,.1)
-};
-function box(p,x,y,z,a,b,c,m){
- const o=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),m);
- o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o;
+function makeBox(parent,w,h,d,mat,x,y,z){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),mat
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
 }
-function ball(p,x,y,z,r,m,sx=1,sy=1,sz=1){
- const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);
- o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;p.add(o);return o;
+function makeSphere(parent,r,mat,x,y,z,sx=1,sy=1,sz=1){
+ const mesh=new THREE.Mesh(
+  new THREE.SphereGeometry(r,20,16),mat
+ );
+ mesh.position.set(x,y,z);
+ mesh.scale.set(sx,sy,sz);
+ mesh.castShadow=true;
+ parent.add(mesh);
+ return mesh;
 }
-function cylinder(p,x,y,z,r1,r2,h,m){
- const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,24),m);
- o.position.set(x,y,z);o.castShadow=true;p.add(o);return o;
+function makeCylinder(parent,rt,rb,h,mat,x,y,z){
+ const mesh=new THREE.Mesh(
+  new THREE.CylinderGeometry(rt,rb,h,16),mat
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ parent.add(mesh);
+ return mesh;
 }
-function ring(p,x,y,z,r,t,m){
- const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,12,48),m);
- o.position.set(x,y,z);p.add(o);return o;
-}
-function makeGroup(x,y,z){
- const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);return g;
-}
-
-/* ======================================
-03 - LANTAI DAN DINDING BELAKANG
-====================================== */
-
-box(scene,0,-.35,0,29,.65,25,mat(0xffedff));
-
-for(let x=-13;x<=13;x+=2){
- for(let z=-11;z<=11;z+=2){
-  box(scene,x,.005,z,1.85,.025,1.85,
-  mat((Math.abs(x+z)%4===0)?0xffdafa:0xf0f5ff));
- }
+function makeCone(parent,r,h,mat,x,y,z){
+ const mesh=new THREE.Mesh(
+  new THREE.ConeGeometry(r,h,12),mat
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ parent.add(mesh);
+ return mesh;
 }
 
-// Dinding belakang sahaja
-// Dinding kiri dan kanan sengaja tidak dibina.
-box(scene,0,4.2,-12.5,29,8.8,.35,mat(0xffd8ed));
+/* =========================================================
+   3. BILIK PEMBELAJARAN 3D
+========================================================= */
+const floorMaterial=material(0xe9e4d5);
+const wallMaterial=material(0xf4eee1);
+const roofMaterial=material(0x263b65);
 
-for(const x of [-10,-5,0,5,10]){
- box(scene,x,4.8,-12.28,2.1,2.8,.1,C.glass);
- box(scene,x-1.05,4.8,-12.18,.12,3,.12,C.gold);
- box(scene,x+1.05,4.8,-12.18,.12,3,.12,C.gold);
- box(scene,x,3.4,-12.18,2.2,.12,.12,C.gold);
- box(scene,x,6.2,-12.18,2.2,.12,.12,C.gold);
-}
+makeBox(scene,22,.35,18,floorMaterial,0,-.2,0);
 
-/* ======================================
-04 - BUMBUNG DAN JALUR PELANGI
-====================================== */
+// Dinding belakang sahaja.
+// Bahagian kiri dan kanan kekal terbuka.
+makeBox(scene,22,6,.35,wallMaterial,0,2.8,-8.8);
 
-const rainbowColors=[
- 0xff3030,0xff8b17,0xffe52b,
- 0x36d66a,0x269dff,0x8133e5,0xf044ba
+// Bumbung
+makeBox(scene,22,.35,18,roofMaterial,0,6.2,0);
+
+// Tiang sokongan bumbung
+const pillarMaterial=material(0x8d7654);
+[-10.3,10.3].forEach(x=>{
+ [-7.8,7.8].forEach(z=>{
+  makeBox(scene,.25,6,.25,pillarMaterial,x,2.8,z);
+ });
+});
+
+// Jalur pelangi
+const rainbow=[
+ {color:0xff3333,ar:'أَحْمَرُ',ms:'Merah',roman:'Ahmar'},
+ {color:0xff8c00,ar:'بُرْتُقَالِيٌّ',ms:'Jingga',roman:'Burtuqaliyy'},
+ {color:0xffe600,ar:'أَصْفَرُ',ms:'Kuning',roman:'Asfar'},
+ {color:0x20bd55,ar:'أَخْضَرُ',ms:'Hijau',roman:'Akhdar'},
+ {color:0x2196f3,ar:'أَزْرَقُ',ms:'Biru',roman:'Azraq'},
+ {color:0x6938c7,ar:'بَنَفْسَجِيٌّ',ms:'Ungu',roman:'Banafsajiyy'}
 ];
 
-box(scene,0,9.3,0,29,.4,25,mat(0x8900ad));
-
-// Jalur warna melintang dari kiri ke kanan
-for(let i=0;i<7;i++){
- box(scene,0,9.55,-10.5+i*3.1,29,.16,2.9,mat(rainbowColors[i]));
-}
-
-/* ======================================
-05 - PAPAN TAJUK MENDATAR DI ATAS BUMBUNG
-====================================== */
-
-// Semua tulisan berada dalam satu papan.
-// Papan terbaring di permukaan bumbung.
-// PlaneGeometry diputar supaya menghadap ke atas.
-// Bukan papan tegak di hadapan bangunan.
-
-const signCanvas=document.createElement('canvas');
-signCanvas.width=1800;
-signCanvas.height=700;
-
-const sc=signCanvas.getContext('2d');
-
-// Latar papan
-const gradient=sc.createLinearGradient(0,0,1800,700);
-gradient.addColorStop(0,'#65008f');
-gradient.addColorStop(.5,'#a400ba');
-gradient.addColorStop(1,'#65008f');
-sc.fillStyle=gradient;
-sc.fillRect(0,0,1800,700);
-
-// Bingkai emas
-sc.strokeStyle='#ffdc38';
-sc.lineWidth=20;
-sc.strokeRect(12,12,1776,676);
-
-// Garisan hiasan
-sc.strokeStyle='#ffcf36';
-sc.lineWidth=5;
-sc.strokeRect(32,32,1736,636);
-
-// SETTING TULISAN ARAB KUFIC JALI
-sc.textAlign='center';
-sc.textBaseline='middle';
-sc.fillStyle='#ffe94a';
-sc.font='bold 75px "Times New Roman",serif';
-sc.fillText('اللُّغَةُ الْعَرَبِيَّةُ لِلصَّفِّ الثَّالِثِ',900,115);
-
-// Bahasa Arab Tahun 3
-sc.fillStyle='#ffffff';
-sc.font='bold 72px Arial';
-sc.fillText('Bahasa Arab Tahun 3',900,235);
-
-// Tajuk tema dalam tulisan Arab
-sc.fillStyle='#fff04c';
-sc.font='bold 135px "Times New Roman",serif';
-sc.fillText('الأَلْوَانُ',900,410);
-
-// Nama tema
-sc.fillStyle='#ffffff';
-sc.font='bold 65px Arial';
-sc.fillText('Tema: Al-Alwan',900,535);
-
-// Hakcipta kecil
-sc.fillStyle='#ffe8a5';
-sc.font='27px Arial';
-sc.fillText('Hakcipta IdmI@AbdunFaqeer',900,640);
-
-const signTexture=new THREE.CanvasTexture(signCanvas);
-signTexture.colorSpace=THREE.SRGBColorSpace;
-
-// Papan mendatar
-const sign=new THREE.Mesh(
- new THREE.PlaneGeometry(21,8.1),
- new THREE.MeshBasicMaterial({
-  map:signTexture,
-  side:THREE.DoubleSide
- })
-);
-
-// Putar papan 90 darjah ke atas
-sign.rotation.x=-Math.PI/2;
-
-// Letak atas permukaan bumbung
-sign.position.set(0,9.79,0);
-scene.add(sign);
-
-/* ======================================
-06 - PELANGI BESAR
-====================================== */
-
-const rainbowGroup=new THREE.Group();
-scene.add(rainbowGroup);
-
-for(let i=0;i<7;i++){
- const arc=new THREE.Mesh(
-  new THREE.TorusGeometry(6.5-i*.48,.24,12,90,Math.PI),
-  mat(rainbowColors[i])
+rainbow.forEach((c,i)=>{
+ makeBox(
+  scene,21,.035,1.15,
+  material(c.color),0,6.41,-7.3+i*2.8
  );
- arc.position.set(0,3,-11.4);
- arc.rotation.z=Math.PI;
- rainbowGroup.add(arc);
+});
+
+// Panel tajuk terbaring mendatar di atas bumbung
+function createRoofTitle(){
+ const canvas=document.createElement('canvas');
+ canvas.width=1200;
+ canvas.height=360;
+ const c=canvas.getContext('2d');
+
+ c.fillStyle='#fff8dc';
+ c.fillRect(0,0,1200,360);
+ c.strokeStyle='#d6a62a';
+ c.lineWidth=18;
+ c.strokeRect(10,10,1180,340);
+
+ c.fillStyle='#172554';
+ c.textAlign='center';
+ c.font='bold 48px Arial';
+ c.fillText('BAHASA ARAB TAHUN 3 · TEMA 3',600,100);
+ c.font='bold 120px Arial';
+ c.fillText('الأَلْوَانُ',600,245);
+ c.font='24px Arial';
+ c.fillText('Hakcipta IdmI@AbdunFaqeer',600,315);
+
+ const texture=new THREE.CanvasTexture(canvas);
+ const panel=new THREE.Mesh(
+  new THREE.PlaneGeometry(8.8,2.65),
+  new THREE.MeshBasicMaterial({
+   map:texture,side:THREE.DoubleSide
+  })
+ );
+ panel.rotation.x=-Math.PI/2;
+ panel.position.set(0,6.43,0);
+ scene.add(panel);
+}
+createRoofTitle();
+
+// Permaidani tengah
+makeBox(scene,8,.08,5.4,material(0x263b65),0,.02,0);
+rainbow.forEach((c,i)=>{
+ makeBox(
+  scene,7.7,.035,.4,material(c.color),
+  0,.075,-1.95+i*.68
+ );
+});
+
+// Hiasan dinding belakang
+for(let i=0;i<7;i++){
+ const color=rainbow[i%rainbow.length].color;
+ makeBox(
+  scene,1.6,.12,.1,material(color),
+  -8+i*2.65,4.9,-8.55
+ );
 }
 
-/* ======================================
-07 - AWAN
-====================================== */
+/* =========================================================
+   4. DATA OBJEK UTAMA
+   Semua ayat telah disusun mengikut jantina kata nama.
+========================================================= */
+const items=[
+{
+ id:1,name:'Buku',objectAr:'كِتَابٌ',gender:'Muzakkar',
+ colorMs:'Biru',colorAr:'أَزْرَقُ',colorRoman:'Azraq',
+ color:0x1769e0,shape:'book',
+ sentenceAr:'هَذَا كِتَابٌ لَوْنُهُ أَزْرَقُ',
+ sentenceRoman:'Hāzā kitābun lawnuhu azraqu',
+ sentenceMs:'Buku ini warnanya biru.'
+},
+{
+ id:2,name:'Kerusi',objectAr:'كُرْسِيٌّ',gender:'Muzakkar',
+ colorMs:'Merah',colorAr:'أَحْمَرُ',colorRoman:'Ahmar',
+ color:0xe53935,shape:'chair',
+ sentenceAr:'هَذَا كُرْسِيٌّ لَوْنُهُ أَحْمَرُ',
+ sentenceRoman:'Hāzā kursiyyun lawnuhu ahmaru',
+ sentenceMs:'Kerusi ini warnanya merah.'
+},
+{
+ id:3,name:'Beg',objectAr:'حَقِيبَةٌ',gender:'Muannas',
+ colorMs:'Hijau',colorAr:'أَخْضَرُ',colorRoman:'Akhdar',
+ color:0x159447,shape:'bag',
+ sentenceAr:'هَذِهِ حَقِيبَةٌ لَوْنُهَا أَخْضَرُ',
+ sentenceRoman:'Hādhihi haqībatun lawnuhā akhdaru',
+ sentenceMs:'Beg ini warnanya hijau.'
+},
+{
+ id:4,name:'Baju',objectAr:'قَمِيصٌ',gender:'Muzakkar',
+ colorMs:'Putih',colorAr:'أَبْيَضُ',colorRoman:'Abyad',
+ color:0xfafafa,shape:'shirt',
+ sentenceAr:'هَذَا قَمِيصٌ لَوْنُهُ أَبْيَضُ',
+ sentenceRoman:'Hāzā qamīsun lawnuhu abyadu',
+ sentenceMs:'Baju ini warnanya putih.'
+},
+{
+ id:5,name:'Songkok',objectAr:'طَاقِيَّةٌ',gender:'Muannas',
+ colorMs:'Hitam',colorAr:'أَسْوَدُ',colorRoman:'Aswad',
+ color:0x171717,shape:'cap',
+ sentenceAr:'هَذِهِ طَاقِيَّةٌ لَوْنُهَا أَسْوَدُ',
+ sentenceRoman:'Hādhihi tāqiyyatun lawnuhā aswadu',
+ sentenceMs:'Songkok ini warnanya hitam.'
+},
+{
+ id:6,name:'Pembaris',objectAr:'مِسْطَرَةٌ',gender:'Muannas',
+ colorMs:'Kuning',colorAr:'أَصْفَرُ',colorRoman:'Asfar',
+ color:0xffd500,shape:'ruler',
+ sentenceAr:'هَذِهِ مِسْطَرَةٌ لَوْنُهَا أَصْفَرُ',
+ sentenceRoman:'Hādhihi mistaratun lawnuhā asfaru',
+ sentenceMs:'Pembaris ini warnanya kuning.'
+},
+{
+ id:7,name:'Kotak pensel',objectAr:'مِقْلَمَةٌ',gender:'Muannas',
+ colorMs:'Ungu',colorAr:'بَنَفْسَجِيٌّ',colorRoman:'Banafsajiyy',
+ color:0x843ac5,shape:'pencilbox',
+ sentenceAr:'هَذِهِ مِقْلَمَةٌ لَوْنُهَا بَنَفْسَجِيٌّ',
+ sentenceRoman:'Hādhihi miqlamatun lawnuhā banafsajiyyun',
+ sentenceMs:'Kotak pensel ini warnanya ungu.'
+},
+{
+ id:8,name:'Meja',objectAr:'طَاوِلَةٌ',gender:'Muannas',
+ colorMs:'Coklat',colorAr:'بُنِّيٌّ',colorRoman:'Bunniyy',
+ color:0x8b542c,shape:'table',
+ sentenceAr:'هَذِهِ طَاوِلَةٌ لَوْنُهَا بُنِّيٌّ',
+ sentenceRoman:'Hādhihi tāwilatun lawnuhā bunniyyun',
+ sentenceMs:'Meja ini warnanya coklat.'
+},
+{
+ id:9,name:'Tudung',objectAr:'حِجَابٌ',gender:'Muzakkar',
+ colorMs:'Merah jambu',colorAr:'وَرْدِيٌّ',colorRoman:'Wardiyy',
+ color:0xf28bbd,shape:'hijab',
+ sentenceAr:'هَذَا حِجَابٌ لَوْنُهُ وَرْدِيٌّ',
+ sentenceRoman:'Hāzā hijābun lawnuhu wardiyyun',
+ sentenceMs:'Tudung ini warnanya merah jambu.'
+},
+{
+ id:10,name:'Pemadam',objectAr:'مِمْحَاةٌ',gender:'Muannas',
+ colorMs:'Kelabu',colorAr:'رَمَادِيٌّ',colorRoman:'Ramādiyy',
+ color:0x999999,shape:'eraser',
+ sentenceAr:'هَذِهِ مِمْحَاةٌ لَوْنُهَا رَمَادِيٌّ',
+ sentenceRoman:'Hādhihi mimhātun lawnuhā ramādiyyun',
+ sentenceMs:'Pemadam ini warnanya kelabu.'
+},
+{
+ id:11,name:'Tong sampah',objectAr:'سَلَّةُ الْمُهْمَلَاتِ',
+ gender:'Muannas',colorMs:'Jingga',
+ colorAr:'بُرْتُقَالِيٌّ',colorRoman:'Burtuqaliyy',
+ color:0xf08020,shape:'bin',
+ sentenceAr:'هَذِهِ سَلَّةُ الْمُهْمَلَاتِ لَوْنُهَا بُرْتُقَالِيٌّ',
+ sentenceRoman:'Hādhihi sallatul muhmalāti lawnuhā burtuqaliyyun',
+ sentenceMs:'Tong sampah ini warnanya jingga.'
+}
+];
 
-function createCloud(x,y,z){
- const g=makeGroup(x,y,z);
- for(let i=0;i<5;i++){
-  ball(g,(i-2)*.5,Math.sin(i)*.18,0,.55,C.white,1.1,.85,.85);
+/* =========================================================
+   5. SISTEM LABEL ARAB UNTUK OBJEK UTAMA
+========================================================= */
+function createArabicTexture(text){
+ const canvas=document.createElement('canvas');
+ canvas.width=512;
+ canvas.height=150;
+ const c=canvas.getContext('2d');
+ c.fillStyle='#fffdf2';
+ c.fillRect(0,0,512,150);
+ c.strokeStyle='#d6a62a';
+ c.lineWidth=9;
+ c.strokeRect(5,5,502,140);
+ c.fillStyle='#172554';
+ c.textAlign='center';
+ c.direction='rtl';
+ c.font='bold 65px Arial';
+ c.fillText(text,256,100);
+ return new THREE.CanvasTexture(canvas);
+}
+function createLabel(parent,text){
+ const texture=createArabicTexture(text);
+ const label=new THREE.Mesh(
+  new THREE.PlaneGeometry(2.25,.66),
+  new THREE.MeshBasicMaterial({
+   map:texture,transparent:true,side:THREE.DoubleSide
+  })
+ );
+ label.position.set(0,2.65,0);
+ parent.add(label);
+ return label;
+}
+
+/* =========================================================
+   6. BINA 11 OBJEK PEMBELAJARAN
+========================================================= */
+const clickable=[];
+const mainObjects=[];
+
+function createMainObject(item,x,z){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ const colored=material(item.color);
+ const wood=material(0x98613a);
+ const black=material(0x222222);
+ const white=material(0xffffff);
+ const add=(w,h,d,m,px,py,pz)=>makeBox(g,w,h,d,m,px,py,pz);
+
+ if(item.shape==='book'){
+  add(1.3,.22,1.5,colored,0,1.05,0);
+  add(1.3,.07,1.5,white,0,.9,0);
+  add(.08,.25,1.5,wood,-.6,1.05,0);
+  add(.05,.18,1.25,material(0xe8d9b7),.4,1.05,0);
  }
+ if(item.shape==='chair'){
+  add(1.1,.18,1,colored,0,1.15,0);
+  add(1.1,1.25,.18,colored,0,1.75,-.4);
+  [-.42,.42].forEach(a=>{
+   [-.35,.35].forEach(b=>{
+    add(.13,1,.13,wood,a,.5,b);
+   });
+  });
+ }
+ if(item.shape==='bag'){
+  add(1.15,1.1,.55,colored,0,1.1,0);
+  add(.65,.55,.12,material(0x263238),0,1.8,-.05);
+  add(.55,.1,.08,material(0xf5d76e),0,1.15,.3);
+  add(.18,.55,.12,wood,-.42,1.55,-.1);
+  add(.18,.55,.12,wood,.42,1.55,-.1);
+ }
+ if(item.shape==='shirt'){
+  add(.95,1.25,.25,colored,0,1.25,0);
+  add(.45,.45,.25,colored,-.65,1.65,0);
+  add(.45,.45,.25,colored,.65,1.65,0);
+  add(.08,.65,.28,material(0xd6d6d6),0,1.25,.14);
+ }
+ if(item.shape==='cap'){
+  const dome=new THREE.Mesh(
+   new THREE.SphereGeometry(.65,24,16,0,Math.PI*2,0,Math.PI/2),
+   colored
+  );
+  dome.scale.set(1,.65,1);
+  dome.position.y=1.1;
+  dome.castShadow=true;
+  g.add(dome);
+  add(1.35,.12,.95,colored,0,1.05,0);
+ }
+ if(item.shape==='ruler'){
+  add(2.5,.12,.38,colored,0,1,0);
+  for(let i=0;i<10;i++){
+   add(.025,.025,.18,black,-1.05+i*.23,1.08,-.05);
+  }
+ }
+ if(item.shape==='pencilbox'){
+  add(1.4,.42,.75,colored,0,1,0);
+  add(1.42,.09,.76,material(0xd8c2ef),0,1.25,0);
+  add(.15,.12,.15,material(0xffd54f),.55,1.3,.1);
+ }
+ if(item.shape==='table'){
+  add(2,.18,1.35,colored,0,1.5,0);
+  [-.8,.8].forEach(a=>{
+   [-.5,.5].forEach(b=>{
+    add(.13,1.45,.13,wood,a,.7,b);
+   });
+  });
+ }
+ if(item.shape==='hijab'){
+  const cloth=new THREE.Mesh(
+   new THREE.ConeGeometry(.8,1.7,4),colored
+  );
+  cloth.position.y=1.2;
+  cloth.rotation.y=Math.PI/4;
+  cloth.castShadow=true;
+  g.add(cloth);
+ }
+ if(item.shape==='eraser'){
+  const eraser=new THREE.Mesh(
+   new THREE.BoxGeometry(1.1,.45,.65),colored
+  );
+  eraser.position.y=1;
+  eraser.rotation.z=-.12;
+  eraser.castShadow=true;
+  g.add(eraser);
+ }
+ if(item.shape==='bin'){
+  makeCylinder(g,.55,.42,1.5,colored,0,.9,0);
+  makeCylinder(g,.6,.6,.15,black,0,1.72,0);
+  makeBox(g,.55,.08,.12,black,0,1.82,0);
+ }
+
+ // Tapak objek
+ add(1.95,.12,1.95,material(0xd5c7ad),0,.05,0);
+ createLabel(g,item.objectAr);
+
+ g.userData.kind='main';
+ g.userData.item=item;
+ clickable.push(g);
+ mainObjects.push(g);
  return g;
 }
-createCloud(-8,6,-10.8);
-createCloud(8,6,-10.8);
 
-/* ======================================
-08 - POKOK
-====================================== */
+const objectPositions=[
+ [-7,-4],[-3.5,-4],[0,-4],[3.5,-4],[7,-4],
+ [-7,2],[-3.5,2],[0,2],[3.5,2],[7,2],[0,5]
+];
+items.forEach((item,i)=>{
+ createMainObject(
+  item,objectPositions[i][0],objectPositions[i][1]
+ );
+});
 
-function createTree(x,z,color){
- const g=makeGroup(x,0,z);
- cylinder(g,0,1,0,.17,.28,2,C.wood);
- ball(g,0,2.2,0,1,mat(color),1.2,1,.9);
- ball(g,-.55,2.5,0,.55,mat(color));
- ball(g,.55,2.5,0,.55,mat(color));
- ball(g,0,2.9,0,.5,mat(color));
+/* =========================================================
+   7. OBJEK HIASAN - WARNA SAHAJA
+   Tiada label nama objek.
+   Tiada ayat penuh.
+========================================================= */
+const decorationObjects=[];
+
+function getColorData(hex){
+ return rainbow.find(c=>c.color===hex)||rainbow[0];
 }
-createTree(-11,9,0x38d67c);
-createTree(11,9,0xff69a9);
-createTree(-11,-8,0xffd43b);
-createTree(11,-8,0x48c5ff);
+function registerDecoration(group,color){
+ group.userData.kind='decoration';
+ group.userData.colorData=getColorData(color);
+ clickable.push(group);
+ decorationObjects.push(group);
+ return group;
+}
 
-/* ======================================
-09 - BUNGA
-====================================== */
+// Belon
+function createBalloon(x,y,z,color){
+ const g=new THREE.Group();
+ g.position.set(x,y,z);
+ scene.add(g);
 
+ const balloon=makeSphere(
+  g,.62,material(color),0,0,0,.8,1.15,.8
+ );
+ const knot=makeCone(g,.13,.24,material(color),0,-.75,0);
+ knot.rotation.x=Math.PI;
+
+ const string=makeCylinder(
+  g,.012,.012,1.25,material(0xffffff),0,-1.4,0
+ );
+ string.castShadow=false;
+
+ return registerDecoration(g,color);
+}
+
+// Pokok
+function createTree(x,z){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ makeCylinder(g,.2,.28,2,material(0x80502c),0,1,0);
+ const green=material(0x20934b);
+
+ const positions=[
+  [0,2.35,0],
+  [.6,2.1,0],
+  [-.6,2.1,0],
+  [0,2.1,.6],
+  [0,2.1,-.6],
+  [.4,2.7,.3],
+  [-.4,2.7,-.3]
+ ];
+ positions.forEach(p=>{
+  const leaf=makeSphere(g,.7,green,p[0],p[1],p[2],1,.8,1);
+ });
+ return registerDecoration(g,0x20bd55);
+}
+
+// Bunga
 function createFlower(x,z,color){
- const g=makeGroup(x,0,z);
- cylinder(g,0,.3,0,.035,.05,.6,C.grass);
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ makeCylinder(g,.04,.055,1.1,material(0x218b40),0,.55,0);
+ makeSphere(g,.18,material(0xffdf43),0,1.25,0);
+
  for(let i=0;i<6;i++){
   const a=i*Math.PI/3;
-  ball(g,Math.cos(a)*.28,.65,Math.sin(a)*.28,.19,mat(color));
+  makeSphere(
+   g,.24,material(color),
+   Math.cos(a)*.27,
+   1.25+Math.sin(a)*.27,
+   0,1,.8,.7
+  );
  }
- ball(g,0,.65,0,.14,C.gold);
-}
-for(let i=0;i<32;i++){
- createFlower(-12+(i%16)*1.6,i<16?-10:10,rainbowColors[i%7]);
+ return registerDecoration(g,color);
 }
 
-/* ======================================
-10 - BELON
-====================================== */
+// Bola berwarna
+function createBall(x,z,color){
+ const g=new THREE.Group();
+ g.position.set(x,.75,z);
+ scene.add(g);
 
-const balloons=[];
-for(let i=0;i<25;i++){
- const g=makeGroup(-11+(i%9)*2.8,3+(i%4)*1.1,-8+Math.floor(i/9)*7);
- ball(g,0,0,0,.38,mat(rainbowColors[i%7]),.85,1.2,.85);
- ring(g,0,-.42,0,.1,.025,C.gold);
- cylinder(g,0,-.7,0,.018,.018,.5,mat(0x555555));
- balloons.push(g);
-}
-
-/* ======================================
-11 - LAMPU DAN HIASAN
-====================================== */
-
-for(const x of [-9,-3,3,9]){
- cylinder(scene,x,7,0,.025,.025,2,C.gold);
- ball(scene,x,5.9,0,.3,C.gold);
- ball(scene,x,5.9,0,.22,mat(0xfff6a1));
-}
-
-const decorativeBalls=[];
-for(let i=0;i<25;i++){
- decorativeBalls.push(ball(
- scene,-12+(i%9)*3,.45,-10+Math.floor(i/9)*9,
- .24,mat(rainbowColors[i%7])
- ));
-}
-
-const stars=[];
-for(let i=0;i<20;i++){
- stars.push(ball(scene,-11+(i%10)*2.4,6+(i%3),
- -10+Math.floor(i/10)*18,.12,C.gold));
-}
-
-/* ======================================
-12 - 11 KOSA KATA
-====================================== */
-
-const items=[
-{name:'Biru',ar:'أَزْرَقُ',color:0x178dff,object:'Buku',emoji:'📘',question:'مَا لَوْنُهُ؟',answer:'لَوْنُهُ أَزْرَقُ',meaning:'Apakah warna buku itu? Warnanya biru.'},
-{name:'Merah',ar:'أَحْمَرُ',color:0xf51c35,object:'Kerusi',emoji:'🪑',question:'مَا لَوْنُهَا؟',answer:'لَوْنُهَا أَحْمَرُ',meaning:'Apakah warna kerusi itu? Warnanya merah.'},
-{name:'Hijau',ar:'أَخْضَرُ',color:0x16bd57,object:'Beg',emoji:'🎒',question:'مَا لَوْنُهُ؟',answer:'لَوْنُهُ أَخْضَرُ',meaning:'Apakah warna beg itu? Warnanya hijau.'},
-{name:'Putih',ar:'أَبْيَضُ',color:0xffffff,object:'Baju',emoji:'👕',question:'مَا لَوْنُهَا؟',answer:'لَوْنُهَا أَبْيَضُ',meaning:'Apakah warna baju itu? Warnanya putih.'},
-{name:'Hitam',ar:'أَسْوَدُ',color:0x151515,object:'Songkok',emoji:'🧢',question:'مَا لَوْنُهُ؟',answer:'لَوْنُهُ أَسْوَدُ',meaning:'Apakah warna songkok itu? Warnanya hitam.'},
-{name:'Kuning',ar:'أَصْفَرُ',color:0xffe21d,object:'Pembaris',emoji:'📏',question:'مَا لَوْنُهَا؟',answer:'لَوْنُهَا أَصْفَرُ',meaning:'Apakah warna pembaris itu? Warnanya kuning.'},
-{name:'Ungu',ar:'بَنَفْسَجِيٌّ',color:0x9429d9,object:'Kotak pensel',emoji:'✏️',question:'مَا لَوْنُهُ؟',answer:'لَوْنُهُ بَنَفْسَجِيٌّ',meaning:'Apakah warna kotak pensel itu? Warnanya ungu.'},
-{name:'Coklat',ar:'بُنِّيٌّ',color:0x985324,object:'Meja',emoji:'🪵',question:'مَا لَوْنُهَا؟',answer:'لَوْنُهَا بُنِّيٌّ',meaning:'Apakah warna meja itu? Warnanya coklat.'},
-{name:'Merah jambu',ar:'وَرْدِيٌّ',color:0xff69b4,object:'Tudung',emoji:'🧕',question:'مَا لَوْنُهَا؟',answer:'لَوْنُهَا وَرْدِيٌّ',meaning:'Apakah warna tudung itu? Warnanya merah jambu.'},
-{name:'Kelabu',ar:'رَمَادِيٌّ',color:0x999fa7,object:'Pemadam',emoji:'🧽',question:'مَا لَوْنُهُ؟',answer:'لَوْنُهُ رَمَادِيٌّ',meaning:'Apakah warna pemadam itu? Warnanya kelabu.'},
-{name:'Jingga',ar:'بُرْتُقَالِيٌّ',color:0xff8b12,object:'Tong sampah',emoji:'🗑️',question:'مَا لَوْنُهَا؟',answer:'لَوْنُهَا بُرْتُقَالِيٌّ',meaning:'Apakah warna tong sampah itu? Warnanya jingga.'}
-];
-
-/* ======================================
-13 - KEDUDUKAN OBJEK
-====================================== */
-
-const positions=[
-[-9,0,-5],[-5,0,-5],[-1,0,-5],[3,0,-5],[7,0,-5],
-[-9,0,2],[-5,0,2],[-1,0,2],[3,0,2],[7,0,2],[10,0,6]
-];
-
-const clickable=[];
-const displayObjects=[];
-
-function makeLabel(g,text){
- const c=document.createElement('canvas');
- c.width=512;c.height=128;
- const ctx=c.getContext('2d');
- ctx.fillStyle='#65008d';ctx.fillRect(0,0,512,128);
- ctx.strokeStyle='#ffdb39';ctx.lineWidth=8;
- ctx.strokeRect(4,4,504,120);
- ctx.fillStyle='white';ctx.textAlign='center';
- ctx.font='bold 44px Arial';ctx.fillText(text,256,80);
- const tex=new THREE.CanvasTexture(c);
- tex.colorSpace=THREE.SRGBColorSpace;
- const sprite=new THREE.Mesh(
- new THREE.PlaneGeometry(2.5,.62),
- new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide})
+ const sphere=new THREE.Mesh(
+  new THREE.SphereGeometry(.7,24,18),
+  material(color)
  );
- sprite.position.set(0,3,0);
- g.add(sprite);
+ sphere.castShadow=true;
+ g.add(sphere);
+
+ const stripe=makeCylinder(
+  g,.705,.705,.04,material(0xffffff),0,0,0
+ );
+ stripe.rotation.x=Math.PI/2;
+
+ return registerDecoration(g,color);
 }
 
-/* ======================================
-14 - MODEL OBJEK
-====================================== */
+// Bunga tambahan
+function createFlowerPot(x,z,color){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
 
-function modelBook(g,m){
- box(g,0,1.15,0,1.6,.25,1.2,m);
- box(g,0,1.29,0,1.45,.035,1.08,C.white);
- box(g,0,1.32,0,1.12,.02,.85,mat(0x2a9bff));
- box(g,0,1.34,0,.07,.025,.7,C.gold);
- box(g,0,1.1,-.58,1.6,.12,.08,mat(0x1258ae));
+ makeCylinder(g,.4,.28,.55,material(0xb86b3c),0,.28,0);
+ makeCylinder(g,.42,.42,.1,material(0x8b4c2c),0,.57,0);
+ createFlowerParts(g,color);
+
+ return registerDecoration(g,color);
 }
-function modelChair(g,m){
- box(g,0,1.3,0,1.3,.18,1.1,m);
- box(g,0,2,-.45,1.3,1.25,.18,m);
- for(const x of [-.5,.5]){
-  for(const z of [-.4,.4])box(g,x,.75,z,.12,1.05,.12,m);
- }
-}
-function modelBag(g,m){
- ball(g,0,1.4,0,.75,m,1,1.15,.65);
- box(g,0,1.15,.62,.85,.55,.15,mat(0x087c39));
- ring(g,0,2.1,0,.4,.09,C.gold);
- ball(g,-.22,1.3,.73,.07,C.gold);
- ball(g,.22,1.3,.73,.07,C.gold);
- box(g,0,.75,.3,.65,.1,.25,mat(0x0c7739));
-}
-function modelDress(g,m){
- box(g,0,1.35,0,.9,1.25,.2,m);
- const a=box(g,-.65,1.65,0,.4,.75,.2,m);a.rotation.z=-.25;
- const b=box(g,.65,1.65,0,.4,.75,.2,m);b.rotation.z=.25;
- box(g,0,.7,0,1.15,.18,.23,m);
- ring(g,0,2,0,.24,.06,C.gold);
- for(let y=1;y<1.8;y+=.2)ball(g,0,y,.13,.045,C.gold);
-}
-function modelSongkok(g,m){
- cylinder(g,0,1.2,0,.67,.7,.25,C.black);
- cylinder(g,0,1.75,0,.64,.6,.9,m);
- cylinder(g,0,2.22,0,.6,.6,.1,C.black);
-}
-function modelRuler(g,m){
- box(g,0,1.2,0,2.15,.14,.5,m);
- for(let j=-.9;j<=.9;j+=.2)box(g,j,1.29,-.12,.025,.025,.18,C.brown);
- box(g,0,1.3,.22,2,.025,.035,C.brown);
-}
-function modelPencil(g,m){
- box(g,0,1.3,0,1.7,.55,.8,m);
- box(g,0,1.59,0,1.7,.08,.8,mat(0xa94bdb));
- ring(g,0,1.7,0,.4,.06,C.gold);
- for(let x=-.5;x<=.5;x+=.5)ball(g,x,1.7,.2,.09,C.gold);
-}
-function modelTable(g,m){
- box(g,0,1.5,0,1.9,.2,1.4,m);
- for(const x of [-.72,.72]){
-  for(const z of [-.5,.5])box(g,x,.75,z,.15,1.35,.15,m);
- }
-}
-function modelHijab(g,m){
- ball(g,0,1.5,0,.75,m,.85,1.15,.6);
- ball(g,0,.9,.15,.68,m,1.1,.9,.5);
- ball(g,0,1.95,.18,.48,mat(0xffb0d9),1,.9,.55);
- ring(g,0,1.95,.3,.45,.05,C.gold);
-}
-function modelEraser(g,m){
- box(g,0,1.2,0,1.5,.65,.85,m);
- box(g,0,1.54,0,1.5,.07,.85,mat(0xd7d7d7));
- box(g,-.55,1.57,.1,.15,.03,.65,C.white);
-}
-function modelBin(g,m){
- cylinder(g,0,1.15,0,.65,.48,1.35,m);
- cylinder(g,0,1.85,0,.72,.72,.18,C.orange);
- cylinder(g,0,1.98,0,.55,.55,.08,mat(0x342044));
- for(let i=0;i<8;i++){
-  const a=i*Math.PI/4;
-  const s=box(g,Math.cos(a)*.48,1.2,Math.sin(a)*.48,.07,1,.07,C.gold);
-  s.rotation.y=-a;
+function createFlowerParts(g,color){
+ const center=makeSphere(g,.18,material(0xffd84d),0,1.15,0);
+ for(let i=0;i<5;i++){
+  const a=i*2*Math.PI/5;
+  makeSphere(
+   g,.25,material(color),
+   Math.cos(a)*.3,1.15+Math.sin(a)*.3,0
+  );
  }
 }
 
-const modelFunctions=[
- modelBook,modelChair,modelBag,modelDress,modelSongkok,
- modelRuler,modelPencil,modelTable,modelHijab,modelEraser,modelBin
-];
+// Hiasan pelangi di ruang
+function createRainbowDecoration(){
+ const g=new THREE.Group();
+ g.position.set(0,2.7,-8.45);
+ scene.add(g);
 
-function buildDisplay(i){
- const d=items[i],p=positions[i];
- const g=makeGroup(p[0],0,p[2]);
- cylinder(g,0,.18,0,1.35,1.5,.35,C.purple);
- cylinder(g,0,.39,0,1.1,1.1,.12,C.gold);
- ring(g,0,.48,0,.95,.035,C.pink);
- modelFunctions[i](g,mat(d.color,.4));
- makeLabel(g,d.object);
- g.userData.index=i;
- g.traverse(o=>{
-  if(o.isMesh){o.userData.index=i;clickable.push(o);}
+ const colors=[0xff3333,0xff8c00,0xffe600,0x20bd55,0x2196f3,0x6938c7];
+ colors.forEach((c,i)=>{
+  const arc=new THREE.Mesh(
+   new THREE.TorusGeometry(1.9+i*.12,.09,8,40,Math.PI),
+   material(c)
+  );
+  arc.position.y=i*.02;
+  arc.castShadow=true;
+  g.add(arc);
  });
- displayObjects.push(g);
+ // Pelangi ini juga boleh disentuh: warna merah
+ registerDecoration(g,0xff3333);
 }
-items.forEach((d,i)=>buildDisplay(i));
 
-/* ======================================
-15 - AUDIO
-====================================== */
+// Pokok-pokok
+createTree(-9,-1);
+createTree(9,-1);
+createTree(-9,5);
+createTree(9,5);
 
-let currentSpeech='';
-function speak(text){
- currentSpeech=text;
- if(!('speechSynthesis' in window)){
-  showToast('Audio tidak disokong');return;
+// Belon
+createBalloon(-8,3,0,0xff3333);
+createBalloon(-5,4,4,0x2196f3);
+createBalloon(5,3,4,0xffe600);
+createBalloon(8,4,0,0x6938c7);
+createBalloon(1,3,-6,0x20bd55);
+createBalloon(-1,3,5,0xff8c00);
+
+// Bunga
+createFlower(-8,0,0xff3333);
+createFlower(-5,0,0xffe600);
+createFlower(5,0,0xf28bbd);
+createFlower(8,0,0x6938c7);
+createFlower(-9,6,0x2196f3);
+createFlower(9,6,0xff8c00);
+
+// Pasu bunga
+createFlowerPot(-8,3,0xff3333);
+createFlowerPot(8,3,0xffe600);
+
+// Bola
+createBall(-2,5,0xff3333);
+createBall(2,5,0x2196f3);
+createBall(0,-6,0xffe600);
+
+// Pelangi hiasan
+createRainbowDecoration();
+
+/* =========================================================
+   8. SISTEM AUDIO
+   OBJEK UTAMA: 4 SEBUTAN
+   HIASAN: 2 SEBUTAN
+========================================================= */
+let currentMain=null;
+let currentColor=null;
+let audioParts=[];
+let audioBusy=false;
+
+function chooseVoice(lang){
+ const voices=speechSynthesis.getVoices();
+
+ if(lang==='ar-SA'){
+  return voices.find(v=>
+   v.lang.toLowerCase().startsWith('ar')
+  )||null;
  }
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(text);
- u.lang='ar-SA';u.rate=.78;u.pitch=1;
- const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ar'));
- if(v)u.voice=v;
- speechSynthesis.speak(u);
-}
-window.speakCurrent=()=>speak(currentSpeech);
 
-/* ======================================
-16 - PANEL DAN MARKAH
-====================================== */
-
-const panel=document.getElementById('panel');
-const content=document.getElementById('panelContent');
-const actions=document.getElementById('panelActions');
-const panelTitle=document.getElementById('panelTitle');
-
-window.closePanel=()=>panel.style.display='none';
-
-function showPanel(t,h){
- panelTitle.textContent=t;
- content.innerHTML=h;
- actions.innerHTML='';
- panel.style.display='block';
-}
-let score=0,activeIndex=0;
-
-function addScore(n=1){
- score+=n;
- document.getElementById('score').textContent='⭐ Markah: '+score;
-}
-function showToast(t){
- const e=document.getElementById('toast');
- e.textContent=t;e.style.display='block';
- clearTimeout(showToast.timer);
- showToast.timer=setTimeout(()=>e.style.display='none',1500);
+ return voices.find(v=>
+  v.lang.toLowerCase().startsWith('ms')
+ )||voices.find(v=>
+  v.lang.toLowerCase().startsWith('id')
+ )||null;
 }
 
-/* ======================================
-17 - SENTUH OBJEK
-====================================== */
-
-function objectPanel(i){
- activeIndex=i;
- const d=items[i];
- showPanel('KOSA KATA: '+d.object,`
- <div style="font-size:60px">${d.emoji}</div>
- <h2>${d.object}</h2>
- <p>Apakah warna objek ini?</p>
- <div class="arabic">${d.ar}</div>
- <p>Bahasa Melayu: <b>${d.name}</b></p>
- <hr>
- <div class="arabic" style="font-size:27px">${d.question}</div>
- <div class="arabic" style="font-size:27px">${d.answer}</div>
- <p>${d.meaning}</p>
- `);
- actions.innerHTML=`
- <button onclick="speak('${d.ar}')">🔊 WARNA</button>
- <button onclick="speak('${d.question}')">🔊 SOALAN</button>
- <button onclick="speak('${d.answer}')">🔊 JAWAPAN</button>`;
+function stopAudio(){
+ if('speechSynthesis' in window){
+  speechSynthesis.cancel();
+ }
+ audioParts=[];
+ audioBusy=false;
 }
 
+function playAudioParts(parts){
+ if(!('speechSynthesis' in window)){
+  alert('Pelayar tidak menyokong audio suara.');
+  return;
+ }
+
+ stopAudio();
+ audioParts=parts.slice();
+ audioBusy=true;
+ speakNext();
+}
+
+function speakNext(){
+ if(!audioParts.length){
+  audioBusy=false;
+  return;
+ }
+
+ const part=audioParts.shift();
+ const utterance=new SpeechSynthesisUtterance(part.text);
+ utterance.lang=part.lang;
+ utterance.rate=part.lang==='ar-SA'?.78:.88;
+ utterance.pitch=1;
+
+ const voice=chooseVoice(part.lang);
+ if(voice)utterance.voice=voice;
+
+ utterance.onend=()=>{
+  setTimeout(speakNext,350);
+ };
+ utterance.onerror=()=>{
+  setTimeout(speakNext,350);
+ };
+
+ speechSynthesis.speak(utterance);
+}
+
+/* Audio objek utama:
+   1. Perkataan warna Arab
+   2. Terjemahan warna
+   3. Ayat Arab penuh
+   4. Terjemahan ayat
+*/
+function speakMain(item){
+ playAudioParts([
+  {text:item.colorAr,lang:'ar-SA'},
+  {text:item.colorMs,lang:'ms-MY'},
+  {text:item.sentenceAr,lang:'ar-SA'},
+  {text:item.sentenceMs,lang:'ms-MY'}
+ ]);
+}
+
+/* Audio hiasan:
+   1. Perkataan warna Arab
+   2. Terjemahan Melayu
+   Tiada nama objek atau ayat penuh.
+*/
+function speakDecoration(colorData){
+ playAudioParts([
+  {text:colorData.ar,lang:'ar-SA'},
+  {text:colorData.ms,lang:'ms-MY'}
+ ]);
+}
+
+/* =========================================================
+   9. PAPARAN PANEL OBJEK UTAMA
+========================================================= */
+function showMainPanel(item){
+ currentMain=item;
+ currentColor=null;
+
+ document.getElementById('panelTop').textContent=
+  item.objectAr+' · '+item.name+' · '+item.gender;
+
+ document.getElementById('panelColor').textContent=item.colorAr;
+ document.getElementById('panelRoman').textContent=item.colorRoman;
+ document.getElementById('panelMs').textContent=item.colorMs;
+
+ document.getElementById('sentenceArea').style.display='block';
+ document.getElementById('panelSentence').textContent=item.sentenceAr;
+ document.getElementById('panelSentenceRoman').textContent=item.sentenceRoman;
+ document.getElementById('panelTranslation').textContent=item.sentenceMs;
+
+ document.getElementById('panel').style.display='block';
+ document.getElementById('status').textContent='OBJEK PEMBELAJARAN';
+ document.getElementById('status').style.display='block';
+
+ speakMain(item);
+}
+
+/* =========================================================
+   10. PAPARAN PANEL HIASAN
+========================================================= */
+function showDecorationPanel(colorData){
+ currentMain=null;
+ currentColor=colorData;
+
+ document.getElementById('panelTop').textContent='SEBUTAN WARNA';
+ document.getElementById('panelColor').textContent=colorData.ar;
+ document.getElementById('panelRoman').textContent=colorData.roman;
+ document.getElementById('panelMs').textContent=colorData.ms;
+
+ // Sembunyikan ayat penuh untuk objek hiasan
+ document.getElementById('sentenceArea').style.display='none';
+
+ document.getElementById('panel').style.display='block';
+ document.getElementById('status').textContent='WARNA SAHAJA';
+ document.getElementById('status').style.display='block';
+
+ speakDecoration(colorData);
+}
+
+window.replayAudio=()=>{
+ if(currentMain)speakMain(currentMain);
+ else if(currentColor)speakDecoration(currentColor);
+};
+
+window.closePanel=()=>{
+ document.getElementById('panel').style.display='none';
+ document.getElementById('status').style.display='none';
+ stopAudio();
+};
+
+/* =========================================================
+   11. SISTEM SENTUHAN / RAYCASTER
+========================================================= */
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
-let startX=0,startY=0,dragged=false;
+let pointerStartX=0;
+let pointerStartY=0;
 
 renderer.domElement.addEventListener('pointerdown',e=>{
- startX=e.clientX;startY=e.clientY;dragged=false;
+ pointerStartX=e.clientX;
+ pointerStartY=e.clientY;
 });
-renderer.domElement.addEventListener('pointermove',e=>{
- if(Math.abs(e.clientX-startX)>8||Math.abs(e.clientY-startY)>8)dragged=true;
-});
+
 renderer.domElement.addEventListener('pointerup',e=>{
- if(dragged||panel.style.display==='block')return;
- const r=renderer.domElement.getBoundingClientRect();
- pointer.x=((e.clientX-r.left)/r.width)*2-1;
- pointer.y=-((e.clientY-r.top)/r.height)*2+1;
+ const moved=Math.hypot(
+  e.clientX-pointerStartX,
+  e.clientY-pointerStartY
+ );
+ if(moved>10)return;
+
+ pointer.x=(e.clientX/innerWidth)*2-1;
+ pointer.y=-(e.clientY/innerHeight)*2+1;
+
  raycaster.setFromCamera(pointer,camera);
- const hits=raycaster.intersectObjects(clickable,false);
- if(hits.length){
-  const i=hits[0].object.userData.index;
-  if(i!==undefined)objectPanel(i);
+ const hits=raycaster.intersectObjects(clickable,true);
+ if(!hits.length)return;
+
+ let target=hits[0].object;
+ while(target&&!target.userData.kind){
+  target=target.parent;
+ }
+ if(!target)return;
+
+ if(target.userData.kind==='main'){
+  showMainPanel(target.userData.item);
+ }
+ if(target.userData.kind==='decoration'){
+  showDecorationPanel(target.userData.colorData);
  }
 });
 
-/* ======================================
-18 - MENU AKTIVITI
-====================================== */
-
-window.activity=function(type){
- if(type==='vocab')vocabGame();
- if(type==='listen')listenGame();
- if(type==='speak')speakGame();
- if(type==='write')writeGame();
- if(type==='match')matchGame();
- if(type==='quiz')quizGame();
-};
-
-function vocabGame(){
- let html='<p>11 kosa kata warna Bahasa Arab.</p>';
- items.forEach((d,i)=>{
-  html+=`<button class="choice" onclick="objectPanel(${i})">
-  <span class="dot" style="background:#${d.color.toString(16).padStart(6,'0')}"></span>
-  ${i+1}. ${d.name} – <span dir="rtl">${d.ar}</span></button>`;
- });
- showPanel('📚 KOSA KATA WARNA',html);
-}
-
-/* ======================================
-19 - MENDENGAR
-====================================== */
-
-function listenGame(){
- const i=Math.floor(Math.random()*11);
- showPanel('👂 AKTIVITI MENDENGAR',`
- <p>Dengar sebutan warna Bahasa Arab.</p>
- <button onclick="speak('${items[i].ar}')">🔊 DENGAR AUDIO</button>
- <p>Pilih maksud yang betul.</p><div id="listenArea"></div>`);
- const opts=[i];
- while(opts.length<4){
-  const n=Math.floor(Math.random()*11);
-  if(!opts.includes(n))opts.push(n);
- }
- opts.sort(()=>Math.random()-.5);
- const area=document.getElementById('listenArea');
- opts.forEach(n=>{
-  const b=document.createElement('button');
-  b.className='choice';b.textContent=items[n].name;
-  b.onclick=()=>{
-   if(n===i){addScore();showToast('BETUL! ✓');setTimeout(listenGame,1000);}
-   else showToast('CUBA LAGI');
-  };
-  area.appendChild(b);
- });
-}
-
-/* ======================================
-20 - MENYEBUT
-====================================== */
-
-function speakGame(){
- let html='<p>Pilih warna dan ikut sebutan Bahasa Arab.</p>';
- items.forEach(d=>{
-  html+=`<button class="choice" onclick="speak('${d.ar}')">
-  ${d.name} – <span dir="rtl">${d.ar}</span> 🔊</button>`;
- });
- showPanel('🗣️ LATIHAN MENYEBUT',html);
-}
-
-/* ======================================
-21 - MENULIS
-====================================== */
-
-function writeGame(){
- activeIndex=Math.floor(Math.random()*11);
- const d=items[activeIndex];
- showPanel('✍️ LATIHAN MENULIS',`
- <p>Tulis perkataan Bahasa Arab yang betul.</p>
- <h2>${d.name}</h2>
- <input id="writeInput" dir="rtl" placeholder="اكتب هنا">
- <p><button onclick="checkWrite()">SEMAK JAWAPAN</button></p>
- <div id="result"></div>
- <button onclick="speak('${d.ar}')">🔊 DENGAR</button>`);
-}
-window.checkWrite=function(){
- const input=document.getElementById('writeInput').value.trim();
- const expected=items[activeIndex].ar;
- const clean=s=>s.replace(/[ًٌٍَُِّْـٰ]/g,'').replace(/\s/g,'');
- if(clean(input)===clean(expected)){
-  document.getElementById('result').textContent='✓ TAHNIAH! BETUL.';
-  addScore();
- }else{
-  document.getElementById('result').textContent='Belum tepat. Cuba lagi.';
- }
-};
-
-/* ======================================
-22 - PADANAN
-====================================== */
-
-function matchGame(){
- const selected=[...Array(11).keys()].sort(()=>Math.random()-.5).slice(0,5);
- const arabOrder=[...selected].sort(()=>Math.random()-.5);
- showPanel('🎨 PERMAINAN PADANAN',`
- <p>Padankan nama warna dengan perkataan Arab.</p>
- <div id="matchArea"></div>`);
- const area=document.getElementById('matchArea');
- let chosen=null;
- selected.forEach(i=>{
-  const row=document.createElement('div');
-  row.style.display='flex';row.style.gap='5px';row.style.margin='7px 0';
-  const left=document.createElement('button');
-  left.style.flex='1';left.textContent=items[i].name;
-  const right=document.createElement('button');
-  right.style.flex='1';
-  right.textContent=items[arabOrder[selected.indexOf(i)]].ar;
-  right.dir='rtl';
-  left.onclick=()=>{chosen=i;showToast('Pilih perkataan Arab');};
-  right.onclick=()=>{
-   if(chosen===null){showToast('Pilih warna dahulu');return;}
-   const target=arabOrder[selected.indexOf(i)];
-   if(chosen===target){
-    left.disabled=true;right.disabled=true;addScore();showToast('PADANAN BETUL ✓');
-   }else showToast('CUBA LAGI');
-   chosen=null;
-  };
-  row.append(left,right);area.appendChild(row);
- });
-}
-
-/* ======================================
-23 - KUIZ 11 SOALAN
-====================================== */
-
-let quizOrder=[],quizNo=0,quizScore=0;
-
-function quizGame(){
- quizOrder=[...Array(11).keys()].sort(()=>Math.random()-.5);
- quizNo=0;quizScore=0;
- showPanel('🏆 KUIZ WARNA',`
- <div style="font-size:55px">🏆</div>
- <p>Jawab 11 soalan warna.</p>
- <button onclick="nextQuiz()">MULA KUIZ</button>`);
-}
-
-window.nextQuiz=function(){
- if(quizNo>=11){
-  showPanel('🏆 KEPUTUSAN KUIZ',`
-  <div style="font-size:55px">🏆</div>
-  <h2>${quizScore} / 11</h2>
-  <p>Markah keseluruhan.</p>
-  <h2>${quizScore>=9?'CEMERLANG!':quizScore>=6?'BAGUS!':'TERUSKAN BERLATIH!'}</h2>
-  <button onclick="quizGame()">CUBA LAGI</button>`);
-  addScore(quizScore);return;
- }
-
- const i=quizOrder[quizNo],d=items[i];
- panelTitle.textContent='KUIZ '+(quizNo+1)+' / 11';
- content.innerHTML=`
- <p>${d.question}</p>
- <div style="font-size:65px">${d.emoji}</div>
- <div class="arabic">${d.answer}</div>
- <p>${d.meaning}</p><div id="quizOptions"></div>`;
- actions.innerHTML='';
- const opts=[i];
- while(opts.length<4){
-  const n=Math.floor(Math.random()*11);
-  if(!opts.includes(n))opts.push(n);
- }
- opts.sort(()=>Math.random()-.5);
- const area=document.getElementById('quizOptions');
- opts.forEach(n=>{
-  const b=document.createElement('button');
-  b.className='choice';b.textContent=items[n].name;
-  b.onclick=()=>{
-   if(n===i){quizScore++;showToast('BETUL! ✓');}
-   else showToast('Jawapan: '+d.name);
-   quizNo++;setTimeout(nextQuiz,900);
-  };
-  area.appendChild(b);
- });
-};
-
-/* ======================================
-24 - KAMERA
-====================================== */
-
-window.homeCamera=function(){
- camera.position.set(0,15,29);
- controls.target.set(0,3,0);
+/* =========================================================
+   12. KAWALAN KAMERA
+========================================================= */
+window.resetCamera=()=>{
+ camera.position.set(0,8,15);
+ controls.target.set(0,2,0);
  controls.update();
 };
-window.topCamera=function(){
- camera.position.set(0,34,.1);
+window.topCamera=()=>{
+ camera.position.set(0,22,.01);
  controls.target.set(0,0,0);
  controls.update();
 };
 
-/* ======================================
-25 - ANIMASI
-====================================== */
+/* =========================================================
+   13. ANIMASI OBJEK HIASAN
+========================================================= */
+const animatedObjects=[];
+
+decorationObjects.forEach((obj,i)=>{
+ if(i%3===0){
+  animatedObjects.push({
+   object:obj,
+   baseY:obj.position.y,
+   phase:i*.7,
+   speed:.8+(i%4)*.15
+  });
+ }
+});
 
 const clock=new THREE.Clock();
-
 function animate(){
  requestAnimationFrame(animate);
  const t=clock.getElapsedTime();
 
- balloons.forEach((b,i)=>{
-  b.position.y=3+(i%4)*1.1+Math.sin(t*1.3+i)*.3;
+ animatedObjects.forEach(a=>{
+  a.object.position.y=
+   a.baseY+Math.sin(t*a.speed+a.phase)*.09;
+  a.object.rotation.y=
+   Math.sin(t*.5+a.phase)*.08;
  });
- displayObjects.forEach((g,i)=>{
-  g.position.y=Math.sin(t*1.2+i*.7)*.035;
- });
- decorativeBalls.forEach((b,i)=>{
-  b.position.y=.45+Math.sin(t*1.8+i)*.12;
- });
- stars.forEach((s,i)=>{
-  s.scale.setScalar(.8+Math.sin(t*2+i)*.2);
- });
- rainbowGroup.rotation.y=Math.sin(t*.15)*.04;
 
  controls.update();
  renderer.render(scene,camera);
 }
+animate();
 
-/* ======================================
-26 - SKRIN
-====================================== */
-
+/* =========================================================
+   14. SAIZ SKRIN
+========================================================= */
 window.addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
 });
 
-if('speechSynthesis' in window)speechSynthesis.getVoices();
-animate();
+if(innerWidth<700){
+ document.getElementById('mobileHelp').style.display='block';
+}
 
+/* =========================================================
+   15. SISTEM AKTIVITI
+========================================================= */
+window.openActivities=()=>{
+ stopAudio();
+ document.getElementById('activities').style.display='flex';
+ document.getElementById('activityContent').innerHTML='';
+ document.getElementById('activityResult').textContent='';
+};
+window.closeActivities=()=>{
+ document.getElementById('activities').style.display='none';
+};
+
+/* =========================================================
+   16. FUNGSI SUSUNAN SOALAN
+========================================================= */
+function shuffleArray(array){
+ const result=array.slice();
+ for(let i=result.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [result[i],result[j]]=[result[j],result[i]];
+ }
+ return result;
+}
+
+/* =========================================================
+   17. KUIZ WARNA
+========================================================= */
+let quizOrder=[];
+let quizIndex=0;
+let quizScore=0;
+
+window.startQuiz=()=>{
+ quizOrder=shuffleArray(items);
+ quizIndex=0;
+ quizScore=0;
+ showQuizQuestion();
+};
+
+function showQuizQuestion(){
+ const content=document.getElementById('activityContent');
+ const result=document.getElementById('activityResult');
+
+ if(quizIndex>=quizOrder.length){
+  content.innerHTML=
+   '<h3>TAHNIAH! KUIZ SELESAI</h3>'+
+   '<p>مُمْتَازٌ</p>';
+  result.textContent=
+   'Markah anda: '+quizScore+' / '+items.length;
+  return;
+ }
+
+ const question=quizOrder[quizIndex];
+ let choices=shuffleArray(items).slice(0,4);
+
+ if(!choices.some(x=>x.id===question.id)){
+  choices[0]=question;
+ }
+ choices=shuffleArray(choices);
+
+ content.innerHTML=`
+  <h3>SOALAN ${quizIndex+1} / ${items.length}</h3>
+  <p>Apakah warna objek ini?</p>
+  <div style="font-size:32px;direction:rtl">
+   ${question.objectAr}
+  </div>
+  <p>${question.name}</p>
+  <div style="font-size:30px">🎨</div>
+  <div id="quizChoices">
+   ${choices.map(x=>`
+    <button class="actionButton" data-answer="${x.id}">
+     ${x.colorMs}
+    </button>
+   `).join('')}
+  </div>
+ `;
+
+ content.querySelectorAll('[data-answer]').forEach(button=>{
+  button.onclick=()=>{
+   const answer=Number(button.dataset.answer);
+   if(answer===question.id){
+    quizScore++;
+    result.textContent='BETUL! أَحْسَنْتَ';
+   }else{
+    result.textContent='Jawapan yang betul: '+question.colorMs;
+   }
+   content.querySelectorAll('button').forEach(b=>b.disabled=true);
+   quizIndex++;
+   setTimeout(showQuizQuestion,900);
+  };
+ });
+}
+
+/* =========================================================
+   18. PADANAN WARNA
+========================================================= */
+let matchOrder=[];
+let matchIndex=0;
+let matchScore=0;
+
+window.startMatch=()=>{
+ matchOrder=shuffleArray(items);
+ matchIndex=0;
+ matchScore=0;
+ showMatchQuestion();
+};
+
+function showMatchQuestion(){
+ const content=document.getElementById('activityContent');
+ const result=document.getElementById('activityResult');
+
+ if(matchIndex>=matchOrder.length){
+  content.innerHTML='<h3>PADANAN SELESAI!</h3>';
+  result.textContent='Markah: '+matchScore+' / '+items.length;
+  return;
+ }
+
+ const q=matchOrder[matchIndex];
+ let choices=shuffleArray(items).slice(0,4);
+ if(!choices.some(x=>x.id===q.id))choices[0]=q;
+ choices=shuffleArray(choices);
+
+ content.innerHTML=`
+  <h3>PADANKAN PERKATAAN</h3>
+  <p>Pilih maksud warna yang betul.</p>
+  <div style="font-size:36px;direction:rtl;color:#173d8a">
+   ${q.colorAr}
+  </div>
+  <div style="font-size:14px">${q.colorRoman}</div>
+  ${choices.map(x=>`
+   <button class="actionButton" data-match="${x.id}">
+    ${x.colorMs}
+   </button>
+  `).join('')}
+ `;
+
+ content.querySelectorAll('[data-match]').forEach(button=>{
+  button.onclick=()=>{
+   if(Number(button.dataset.match)===q.id){
+    matchScore++;
+    result.textContent='Betul! مُمْتَازٌ';
+   }else{
+    result.textContent='Jawapan: '+q.colorMs;
+   }
+   content.querySelectorAll('button').forEach(b=>b.disabled=true);
+   matchIndex++;
+   setTimeout(showMatchQuestion,850);
+  };
+ });
+}
+
+/* =========================================================
+   19. LATIHAN MENULIS
+========================================================= */
+let writingIndex=0;
+let writingScore=0;
+let writingOrder=[];
+
+window.startWriting=()=>{
+ writingOrder=shuffleArray(items);
+ writingIndex=0;
+ writingScore=0;
+ showWritingQuestion();
+};
+
+function showWritingQuestion(){
+ const content=document.getElementById('activityContent');
+ const result=document.getElementById('activityResult');
+
+ if(writingIndex>=writingOrder.length){
+  content.innerHTML='<h3>LATIHAN SELESAI!</h3>';
+  result.textContent=
+   'Markah: '+writingScore+' / '+items.length;
+  return;
+ }
+
+ const q=writingOrder[writingIndex];
+
+ content.innerHTML=`
+  <h3>LATIHAN MENULIS</h3>
+  <p>Soalan ${writingIndex+1} daripada ${items.length}</p>
+  <p>Tulis perkataan Arab bagi warna:</p>
+  <h2>${q.colorMs}</h2>
+  <input id="writingAnswer" dir="rtl" placeholder="اكتب هنا">
+  <br>
+  <button class="actionButton" id="checkWriting">
+   SEMAK JAWAPAN
+  </button>
+  <div style="font-size:12px;color:#64748b;margin-top:8px">
+   Gunakan papan kekunci Arab.
+  </div>
+ `;
+
+ document.getElementById('checkWriting').onclick=()=>{
+  const answer=document.getElementById('writingAnswer')
+   .value.trim().replace(/\s/g,'');
+  const correct=q.colorAr.replace(/\s/g,'');
+
+  if(answer===correct){
+   writingScore++;
+   result.textContent='BETUL! مُمْتَازٌ';
+  }else{
+   result.textContent='Jawapan: '+q.colorAr;
+  }
+
+  writingIndex++;
+  setTimeout(showWritingQuestion,1200);
+ };
+}
+
+/* =========================================================
+   20. PAPARAN PEMUATAN
+========================================================= */
+function finishLoading(){
+ const progress=document.getElementById('loadingProgress');
+ const text=document.getElementById('loadingText');
+ progress.style.width='100%';
+ text.textContent='Bilik pembelajaran sedia!';
+ setTimeout(()=>{
+  document.getElementById('loading').style.display='none';
+ },600);
+}
+let loadValue=0;
+const loadingTimer=setInterval(()=>{
+ loadValue+=12;
+ document.getElementById('loadingProgress').style.width=
+  Math.min(loadValue,95)+'%';
+ if(loadValue>=95){
+  clearInterval(loadingTimer);
+  finishLoading();
+ }
+},100);
+
+/* =========================================================
+   21. PINTASAN PAPARAN
+========================================================= */
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  closePanel();
+  closeActivities();
+ }
+ if(e.key==='Home')resetCamera();
+});
+
+/* =========================================================
+   22. KAWALAN AUDIO APABILA TAB DITUKAR
+========================================================= */
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)stopAudio();
+});
+
+/* =========================================================
+   23. PERLINDUNGAN KLIK PANEL
+========================================================= */
+document.getElementById('panel').addEventListener('pointerdown',e=>{
+ e.stopPropagation();
+});
+document.getElementById('activities').addEventListener('pointerdown',e=>{
+ e.stopPropagation();
+});
+
+/* =========================================================
+   24. PASTIKAN PAPARAN KEMBALI KE KEADAAN ASAL
+========================================================= */
+function initialiseInterface(){
+ document.getElementById('panel').style.display='none';
+ document.getElementById('activities').style.display='none';
+ document.getElementById('status').style.display='none';
+}
+initialiseInterface();
+
+/* =========================================================
+   25. SEMAKAN JANTINA DATA
+========================================================= */
+function validateGrammar(){
+ items.forEach(item=>{
+  const masculine=item.gender==='Muzakkar';
+  const expectedPronoun=masculine?'لَوْنُهُ':'لَوْنُهَا';
+  const expectedDemonstrative=masculine?'هَذَا':'هَذِهِ';
+
+  if(!item.sentenceAr.includes(expectedPronoun)){
+   console.warn('Semak dhamir:',item.name);
+  }
+  if(!item.sentenceAr.startsWith(expectedDemonstrative)){
+   console.warn('Semak isim isyarah:',item.name);
+  }
+ });
+}
+validateGrammar();
+
+/* =========================================================
+   26. TAMAT
+========================================================= */
 </script>
 </body>
 </html>
